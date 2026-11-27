@@ -1,31 +1,58 @@
-# TikTok Transcript & Video Scraper
+**[TikTok Transcript & Video Scraper](https://apify.com/dz_omar/tiktok-video-downloader?fpr=smcx63)** turns **any TikTok video URL into structured data** — the **spoken transcript** (text, timestamped segments, SRT or WebVTT), **58 metadata fields**, **creator profile stats** and an optional **no-watermark MP4 download**. No login, no API key.
 
-Turn any TikTok URL into structured data. Get the spoken transcript, 58 metadata fields, creator profile stats, and an optional watermark-free MP4 download. No login, no API key.
+Perfect for **content researchers**, **marketers and social listening teams**, and **AI/RAG pipelines** that need TikTok speech as text.
 
-## Features
+## What does TikTok Transcript & Video Scraper do?
 
-- 📝 **Transcripts** - Spoken content as plain text, timestamped segments, SRT or WebVTT
-- 🌍 **Language Choice** - Pick which caption track you get when a video offers more than one
-- 📊 **58 Fields Per Video** - Upload date, engagement stats, hashtags, mentions, sound details, AI-content flags
-- 👥 **Creator Data** - Handle, bio, follower count, total likes, video count, verified status
-- 🎬 **Watermark-Free Links** - Direct MP4 URLs at your chosen frame rate
-- 💾 **Optional Download** - Store MP4s on Apify with permanent links
-- 🔄 **Resumable Runs** - State persistence survives migration, timeout and abort
-- 🛡️ **Block Handling** - Detects TikTok's firewall challenge and rotates proxy sessions automatically
+- 📝 **Transcripts** — spoken content as plain text, timestamped segments, SRT or WebVTT.
+- 🌍 **Language choice** — pick which caption track you get when a video has several.
+- 📊 **58 fields per video** — upload date, engagement stats, hashtags, mentions, sound details, AI-content flags.
+- 👥 **Creator data** — handle, bio, followers, total likes, video count, verified status.
+- 🎬 **No-watermark links** — direct MP4 URLs at 30 or 60 FPS, plus optional permanent downloads.
+- 🔄 **Resumable runs** — state survives migration, timeout and abort.
+- 🛡️ **Block handling** — detects TikTok's firewall challenge and rotates proxy sessions automatically.
 
-## Input
+### What data can you extract from TikTok videos?
 
-| Field | Type | Required | Default | Description |
-|-------|------|----------|---------|-------------|
-| `videoUrls` | array | ✅ | - | TikTok video URLs. Standard, short (`vm.tiktok.com`) and mobile formats all work. |
-| `includeTranscript` | boolean | ❌ | `true` | Extract the spoken transcript |
-| `transcriptFormats` | array | ❌ | `["text","segments"]` | Any of `text`, `segments`, `srt`, `vtt` |
-| `preferredLanguage` | string | ❌ | `"auto"` | Caption language to prefer, e.g. `eng-US`. `auto` uses the video's original language. |
-| `preferredFps` | string | ❌ | `"60"` | Video frame rate: `"30"` or `"60"` |
-| `downloadVideo` | boolean | ❌ | `false` | Store MP4 files on Apify |
-| `proxyConfig` | object | ❌ | - | Proxy configuration. Residential is strongly recommended. |
+| Category | Fields |
+|---|---|
+| Video | `videoId`, `webVideoUrl`, `directUrl`, `title`, `createTime`, `hashtags`, `mentions`, `duration`, `quality` |
+| Engagement | `viewCount`, `likeCount`, `commentCount`, `shareCount`, `collectCount`, `repostCount` |
+| Creator | `authorUsername`, `author`, `authorVerified`, `authorFollowers`, `authorLikes`, `authorBio` |
+| Sound | `musicTitle`, `musicIsOriginal` |
+| Transcript | `transcript.available`, `language`, `source`, `availableLanguages`, `text`, `segments`, `srt`, `wordCount` |
+| Download | `download.available`, `url`, `status`, `fileSizeHuman` |
 
-### Example Input
+### Why use it on Apify?
+
+Running it on Apify gives you **API access**, **scheduling**, **monitoring**, **integrations** (Make, Zapier, n8n, webhooks) and **residential proxies** without managing infrastructure. A run summary is written to the key-value store under `RUN_SUMMARY`.
+
+## How to scrape TikTok transcripts and videos
+
+1. Open [TikTok Transcript & Video Scraper](https://apify.com/dz_omar/tiktok-video-downloader?fpr=smcx63) in Apify Console.
+2. Paste video URLs into **Video URLs** — standard, `vm.tiktok.com` short links and mobile links all work.
+3. Keep **Include transcript** on and choose the **formats** (text, segments, SRT, VTT) and **preferred language**.
+4. Turn on **Download video** only if you need permanent MP4 files; enable a residential proxy.
+5. Click **Start**, then download the results as JSON, CSV or Excel, or fetch them over the API.
+
+## How much does it cost to scrape TikTok transcripts?
+
+You pay for results, not runtime:
+
+| Event | FREE | BRONZE | SILVER | GOLD |
+|---|---|---|---|---|
+| Video scraped | $0.001 | $0.0006 | $0.0004 | $0.0003 |
+| Transcript extracted | $0.0012 | $0.0009 | $0.0008 | $0.0007 |
+| Video downloaded (downloads on) | $0.002 | $0.0018 | $0.0016 | $0.0014 |
+| Actor start | $0.005 | $0.002 | $0.002 | $0.002 |
+
+- **1,000 videos with transcripts** cost about **$2.20** on the FREE plan price and **$1** on GOLD.
+- Failed videos are never charged; videos with no speech are charged as a scrape only.
+- Downloads hand the transfer to [Universal Downloader](https://apify.com/dz_omar/universal-downloader?fpr=smcx63), which runs as a second Actor in your account with its own charge — that's why the download event here is priced low.
+
+## Input and output examples
+
+### Input
 
 ```json
 {
@@ -40,29 +67,17 @@ Turn any TikTok URL into structured data. Get the spoken transcript, 58 metadata
 }
 ```
 
-## How Transcripts Work
+| Field | Default | Description |
+|-------|---------|-------------|
+| `videoUrls` | — (required) | TikTok video URLs |
+| `includeTranscript` | `true` | Extract the spoken transcript |
+| `transcriptFormats` | `["text","segments"]` | Any of `text`, `segments`, `srt`, `vtt` |
+| `preferredLanguage` | `auto` | Caption language to prefer, e.g. `eng-US`; `auto` = the video's original |
+| `preferredFps` | `60` | `30` or `60` |
+| `downloadVideo` | `false` | Store MP4 files on Apify |
+| `proxyConfig` | — | Residential strongly recommended |
 
-TikTok runs speech recognition on videos that contain speech and publishes the result as a caption track. This Actor reads that track directly. Nothing is re-transcribed, so the text matches what TikTok itself shows viewers, and extraction is fast and cheap.
-
-**Transcripts are only returned when the video has one.** A video with no speech, such as music or sound effects, returns `available: false` along with TikTok's own reason. That is a normal result, not an error, and it is never charged.
-
-In a sample of 31 public videos, 13 carried a transcript. Coverage is much higher on talking-head, news and tutorial content than on music or dance videos.
-
-### Choosing a language
-
-Some videos carry more than one caption track: the original spoken language plus machine translations TikTok has already generated. Set `preferredLanguage` to pick one.
-
-```json
-{ "preferredLanguage": "eng-US" }
-```
-
-If the language you ask for is not available on a given video, you get that video's original track instead, and `transcript.language` tells you what you actually received. `transcript.availableLanguages` lists every track the video offers, and `transcript.source` is `ASR` for speech recognition or `MT` for a translation of it.
-
-The Actor never invents a translation. It only returns tracks TikTok has already published.
-
-## Sample Output
-
-Each video produces one dataset record. Abbreviated below.
+### Output (abbreviated)
 
 ```json
 {
@@ -72,34 +87,20 @@ Each video produces one dataset record. Abbreviated below.
     "title": "Video caption text",
     "createTime": "2026-04-02T15:22:04.000Z",
     "hashtags": ["cooking", "recipe"],
-    "mentions": ["someoneelse"],
-
     "authorUsername": "username",
-    "author": "Creator Name",
     "authorVerified": true,
     "authorFollowers": 4800000,
-    "authorLikes": 120400000,
-    "authorBio": "Profile bio text",
-
     "viewCount": 734500,
     "likeCount": 24600,
     "commentCount": 181,
-    "shareCount": 411,
-    "collectCount": 1573,
-    "repostCount": 0,
-
     "duration": 8,
-    "quality": "540p",
     "musicTitle": "original sound",
-    "musicIsOriginal": true,
-
     "transcript": {
         "available": true,
         "language": "eng-US",
         "source": "ASR",
         "isAutoGenerated": true,
         "wordCount": 42,
-        "segmentCount": 9,
         "availableLanguages": ["eng-US", "spa-ES"],
         "text": "Full spoken transcript as a single string",
         "segments": [
@@ -108,138 +109,86 @@ Each video produces one dataset record. Abbreviated below.
         "srt": "1\n00:00:00,380 --> 00:00:03,600\nFirst line of speech\n",
         "error": null
     },
-
     "download": {
         "available": true,
         "url": "https://api.apify.com/v2/key-value-stores/.../records/...",
         "status": "completed",
         "fileSizeHuman": "1.5 MB"
     },
-
     "success": true
 }
 ```
 
-## Dataset Views
+### Dataset views
 
-Seven pre-configured views, switchable from the dataset tab:
+Overview · Transcripts · Engagement · Creator Data · Sounds · Download Links · Failed Extractions.
 
-| View | Shows |
-|------|-------|
-| Overview | Thumbnail, caption, creator, date, engagement, transcript availability |
-| Transcripts | Transcript text, language, source and word count per video |
-| Engagement | Views, likes, comments, shares, saves and reposts |
-| Creator Data | Handle, follower count, total likes, bio, profile link |
-| Sounds | Sound title, author, duration and audio link |
-| Download Links | Stored file links and direct MP4 URLs |
-| Failed Extractions | Error code and message for anything that did not work |
+## Other Actors you might need
 
-## Pricing
+<!-- RECOMMENDED:START (generated by apify-actor-forge/tools/recommend.py; edits inside are overwritten) -->
 
-Pay per event. You are billed for results, not for runtime.
+| Actor | What it adds |
+|---|---|
+| **[TikTok Ad Library Scraper](https://apify.com/dz_omar/tiktok-ad-library-scraper?fpr=smcx63)** | Creator Posts, Targeting & Reach |
+| **[Skool Scraper Pro](https://apify.com/dz_omar/skool-scraper-pro?fpr=smcx63)** | Skool communities by keyword: courses, lessons, posts, comments & video downloads |
+| **[Instagram Story Downloader](https://apify.com/dz_omar/instagram-story-downloader?fpr=smcx63)** | Highlights to MP4 & JPG, No Login |
+| **[TikTok Shop Reviews Scraper](https://apify.com/dz_omar/tiktok-shop-reviews-scraper?fpr=smcx63)** | 16 Markets, Photos & Ratings |
+| **[Facebook Ads Scraper Pro](https://apify.com/dz_omar/facebook-ads-scraper-pro?fpr=smcx63)** | Extract Facebook Ad Library data: creatives, targeting & metrics. |
 
-| Event | Charged when |
-|-------|--------------|
-| Run start | Once per run start, including a restart after a platform migration |
-| Video scraped | A video is successfully scraped, for the full record |
-| Transcript extracted | A transcript is actually returned |
-| Video downloaded | An MP4 is stored, and only if you switch downloads on |
+<!-- RECOMMENDED:END -->
 
-Failed videos are never charged. Videos with no speech are charged as a scrape but not as a transcript.
+## Frequently asked questions
 
-### Downloads start a second Actor
+### Does every video have a transcript?
 
-If you switch `downloadVideo` on, this Actor hands the file transfer to [Universal Downloader](https://apify.com/dz_omar/universal-downloader). You will see **two Actor runs** in your account for the same job, and that second Actor bills you separately on top of the download event here.
+No — only videos where TikTok generated captions from speech. Music or sound-effect videos return `available: false` with TikTok's reason. In a sample of 31 public videos, 13 had a transcript; coverage is much higher for talking-head, news and tutorial content.
 
-This is why the download event is priced low. It is meant to sit alongside the other Actor's charge rather than duplicate it.
+### Does it translate transcripts?
 
-Downloads are **off by default**. If you only need transcripts and metadata, leave them off and no second Actor is ever started.
+No. It returns only caption tracks TikTok already published. If your `preferredLanguage` isn't available, you get the original track, and `transcript.language` says which one.
 
-## Proxy Configuration
+### Why use a residential proxy?
 
-TikTok blocks datacenter traffic aggressively. Residential proxies are strongly recommended:
+TikTok blocks datacenter traffic aggressively. The Actor detects TikTok's firewall challenge (which arrives as a normal-looking HTTP 200) and retries on a fresh session.
 
-```json
-{
-    "proxyConfig": {
-        "useApifyProxy": true,
-        "apifyProxyGroups": ["RESIDENTIAL"]
-    }
-}
-```
+### What happens if a run is interrupted?
 
-The Actor detects TikTok's firewall challenge, which arrives as a normal-looking HTTP 200 rather than an error, and retries on a fresh session automatically.
+The next run with the same input picks up where it stopped — state is saved every 3 videos and on migration.
 
-## State Persistence & Resumability
+### How long are video links valid?
 
-Runs are resumable. If a run is interrupted by migration, timeout or abort, the next run with the same input picks up where it stopped. State is saved every 3 videos, on migration, on abort and before exit.
+Direct MP4 URLs expire after a few hours; use `downloadVideo: true` for permanent links.
 
-## Error Handling
+### Which errors are retried?
 
-| Error Type | Retryable | Behavior |
-|------------|-----------|----------|
-| Firewall challenge | ✅ | New proxy session, then retry |
-| Network timeout | ✅ | Exponential backoff |
-| Rate limiting (429) | ✅ | Extended backoff |
-| Server errors (5xx) | ✅ | Standard backoff |
-| Video not found (404) | ❌ | Immediate fail |
-| Private/restricted video | ❌ | Immediate fail |
-| Invalid URL | ❌ | Immediate fail |
+Firewall challenges, timeouts, rate limits (429) and server errors (5xx) are retried with back-off; not-found, private/restricted videos and invalid URLs fail immediately and are not charged.
 
-## Run Summary
+### Is it legal to scrape TikTok?
 
-A summary is written to the Key-Value Store under `RUN_SUMMARY`:
+The Actor extracts publicly available data without logging in or bypassing authentication. Comply with TikTok's terms, creators' rights and data-protection laws. This is not legal advice.
 
-```json
-{
-    "total": 10,
-    "processed": 10,
-    "successful": 9,
-    "failed": 1,
-    "transcripts": {
-        "enabled": true,
-        "extracted": 6,
-        "unavailable": 3,
-        "coverageRate": 67
-    },
-    "downloads": { "enabled": true, "successful": 9, "failed": 0 },
-    "resumed": false,
-    "completedAt": "2026-09-11T10:35:00.000Z"
-}
-```
+### Can I use it in Make, Zapier, n8n or my own code?
 
-## Limitations
+Yes — through Apify's integrations, or with the Apify API and client libraries.
 
-- Memory is capped at 512 MB. Runs use around 110 MB in practice, and the work is network-bound rather than memory-bound, so more allocation would cost you without running faster.
-- Transcripts exist only where TikTok generated captions. Videos without speech return none.
-- Translated tracks are returned only where TikTok already published them. The Actor does not translate.
-- Direct MP4 URLs expire after a few hours. Use `downloadVideo: true` for permanent links.
-- Private videos cannot be extracted, and some region-restricted videos may be unavailable.
+## Support
+
+- 🌐 **Website:** [flowextractapi.com](https://flowextractapi.com)
+- 📧 **Email:** [support@flowextractapi.com](mailto:support@flowextractapi.com)
+- 💬 **GitHub:** [FlowExtractAPI](https://github.com/FlowExtractAPI)
+- 💼 **LinkedIn:** [flowextract-api](https://www.linkedin.com/in/flowextract-api/)
+- 🐦 **X (Twitter):** [@FlowExtractAPI](https://x.com/FlowExtractAPI)
+- 📱 **Facebook:** [flowextractapi](https://www.facebook.com/flowextractapi)
+- 🎵 **TikTok:** [@flowextractapi](https://www.tiktok.com/@flowextractapi)
+
+## Legal & compliance
+
+- **Public data only** — public videos, no login, no private content.
+- **Rate limiting** — modest request rates with back-off.
+- **Data protection** — no storage of personal information beyond your own dataset.
+- **Commercial use** — suitable for research and analytics.
+- No affiliation with or endorsement by TikTok or ByteDance is implied.
 
 ---
 
-## 🤝 Support & Resources
-
-- 🌐 **Website**: [flowextractapi.com](https://flowextractapi.com)
-- 📧 **Email**: [flowextractapi@outlook.com](mailto:flowextractapi@outlook.com)
-- 🙋 **Apify Profile**: [FlowExtract API](https://apify.com/dz_omar?fpr=smcx63)
-- 💬 **GitHub Issues**: [FlowExtractAPI](https://github.com/FlowExtractAPI)
-
-### Social Media
-
-- 💼 **LinkedIn**: [flowextract-api](https://www.linkedin.com/in/flowextract-api/)
-- 🐦 **Twitter**: [@FlowExtractAPI](https://x.com/FlowExtractAPI)
-- 📱 **Facebook**: [flowextractapi](https://www.facebook.com/flowextractapi)
-
-### Related Actors
-- **[Universal File Downloader](https://apify.com/dz_omar/universal-downloader?fpr=smcx63)**: Powers the intelligent download system
-
----
-
-## ⚖️ Legal & Compliance
-
-This Actor extracts publicly available data from TikTok. It does not log in, bypass authentication, or access private content. You are responsible for using the output in line with TikTok's Terms of Service, applicable copyright law, and data protection regulations such as GDPR and CCPA. Transcripts and video files remain the property of their creators.
-
----
-
-*Built and maintained by FlowExtract API.*
+*TikTok Transcript & Video Scraper — by FlowExtract API. Turn any website into structured data.*
